@@ -2,14 +2,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Comparator;
 import java.util.stream.Collectors;
 
 public class TicketAnalytics {
     public static Map<Priority, Long> countByPriority(List<Ticket> tickets){
-        return tickets.stream().collect(Collectors.groupingBy(
-                Ticket::getPriority,
-                Collectors.counting())); //counting returns long
+        return tickets.stream().collect(Collectors.groupingBy(Ticket::getPriority, Collectors.counting())); //counting returns long
     }
     public static Map<String, List<Ticket>> groupByAssignee(List<Ticket> tickets){
         return tickets.stream()
@@ -28,8 +25,15 @@ public class TicketAnalytics {
                 .reduce(0.0,Double::sum,Double::sum);
     }
     public static Optional<Ticket> oldestOpenTicket(List<Ticket> tickets){
-        return tickets.stream()
+        return tickets.stream() //filter out the null ticket.
                 .filter(ticket -> ticket.getStatus()==Status.OPEN)
                 .min(Comparator.comparing(Ticket::getCreatedAt));
+    }
+    public static String tagLine(List<Ticket> tickets){
+        return tickets.stream()
+                .flatMap(ticket->ticket.getTags().stream())
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining(", "));
     }
 }

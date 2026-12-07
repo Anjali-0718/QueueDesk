@@ -2,66 +2,47 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class Main {
+
     public static void main(String[] args) {
+
         try {
-            BugTicket bug = new BugTicket(
-                    "Login not working",
-                    "User cannot login",
-                    "Anjali",
-                    Priority.CRITICAL,
-                    Severity.HIGH,
-                    "Enter username and password"
-            );
+            System.out.println("Loading tickets...");
+            List<Ticket> loadedTickets = TicketMigration.loadTickets(Path.of("tickets.txt"), Path.of("tickets.json"));
 
-            FeatureRequestTicket feature = new FeatureRequestTicket(
-                    "Dark mode",
-                    "Add dark mode",
-                    "Rahul",
-                    Priority.MEDIUM,
-                    10,
-                    "Better user experience"
-            );
-
-            AccessRequestTicket access = new AccessRequestTicket(
-                    "Database access",
-                    "Need database access",
-                    "Priya",
-                    Priority.HIGH,
-                    "Production DB",
-                    "Read"
-            );
+            System.out.println("Tickets loaded: " + loadedTickets.size());
 
             Repository<Ticket> repository = new Repository<>();
 
-            repository.add(bug);
-            repository.add(feature);
-            repository.add(access);
+            for (Ticket ticket : loadedTickets) {
+                repository.add(ticket);
+            }
 
-            System.out.println("Total tickets: " + Ticket.totalCreated());
+            System.out.println("\nTotal tickets: " + repository.all().size());
+
+            System.out.println("\nLoaded Tickets:");
+            for (Ticket ticket : repository.all()) {
+                System.out.println(ticket);
+            }
 
             System.out.println("\nTriage Board:");
             TriageBoard.printTriageBoard(repository.all());
 
-            System.out.println("\nFinding ticket:");
-            System.out.println(repository.findById(bug.getId()));
+            if (!repository.all().isEmpty()) {
+                Ticket firstTicket = repository.all().get(0);
+
+                System.out.println("\nFinding Ticket:");
+                System.out.println(repository.findById(firstTicket.getId()));
+            }
+
+            System.out.println("\nOldest Ticket:");
+            System.out.println(TriageQueue.oldest(repository.all()));
 
             System.out.println("\nTriage Queue:");
             TriageQueue.serveTickets(repository);
 
-            System.out.println("\nOldest ticket:");
-            System.out.println(TriageQueue.oldest(repository.all()));
-
-            System.out.println("\nLoading tickets.txt:");
-
-            List<Ticket> loadedTickets =
-                    TicketFileLoader.load(Path.of("tickets.txt"));
-
-            System.out.println("Loaded tickets: " + loadedTickets.size());
-
             ReportGenerator.generateReport(
                     repository.all(),
                     "ticket-report.txt"
-
             );
 
             System.out.println("\nReport generated.");
@@ -73,7 +54,7 @@ public class Main {
             System.out.println("Error: " + e.getMessage());
 
         } catch (Exception e) {
-            System.out.println("Error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

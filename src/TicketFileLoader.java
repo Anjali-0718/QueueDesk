@@ -1,3 +1,4 @@
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -12,46 +13,88 @@ public class TicketFileLoader {
 
         List<Ticket> tickets = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(file.toFile()))) {
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(file.toFile()))) {
 
             String line;
             int lineNumber = 0;
 
             while ((line = reader.readLine()) != null) {
-
                 lineNumber++;
 
-                String[] fields = line.split("\\|");
-                if (fields.length != 4) {
-                    throw new InvalidTicketDataException(
-                            lineNumber,
-                            "Expected 4 fields"
-                    );
+                if (line.trim().isEmpty()) {
+                    continue;
                 }
 
-                String title = fields[0].trim();
-                String description = fields[1].trim();
-                String requester = fields[2].trim();
-                String priorityText = fields[3].trim();
+                String[] fields = line.split("\\|", -1);
+
+                String type = fields[0].trim().toLowerCase();
 
                 try {
-                    Priority priority = Priority.valueOf(priorityText.toUpperCase());
+                    Ticket ticket;
 
-                    Ticket ticket = new FeatureRequestTicket(
-                            title,
-                            description,
-                            requester,
-                            priority,
-                            0,
-                            ""
-                    );
+                    switch (type) {
+
+                        case "bug":
+                            if (fields.length != 7) {
+                                throw new IllegalArgumentException();
+                            }
+
+                            ticket = new BugTicket(
+                                    fields[1].trim(),
+                                    fields[2].trim(),
+                                    fields[3].trim(),
+                                    Priority.valueOf(
+                                            fields[4].trim().toUpperCase()),
+                                    Severity.valueOf(
+                                            fields[5].trim().toUpperCase()),
+                                    fields[6].trim()
+                            );
+                            break;
+
+                        case "feature":
+                            if (fields.length != 7) {
+                                throw new IllegalArgumentException();
+                            }
+
+                            ticket = new FeatureRequestTicket(
+                                    fields[1].trim(),
+                                    fields[2].trim(),
+                                    fields[3].trim(),
+                                    Priority.valueOf(
+                                            fields[4].trim().toUpperCase()),
+                                    Integer.parseInt(fields[5].trim()),
+                                    fields[6].trim()
+                            );
+                            break;
+
+                        case "access":
+                            if (fields.length != 7) {
+                                throw new IllegalArgumentException();
+                            }
+
+                            ticket = new AccessRequestTicket(
+                                    fields[1].trim(),
+                                    fields[2].trim(),
+                                    fields[3].trim(),
+                                    Priority.valueOf(
+                                            fields[4].trim().toUpperCase()),
+                                    fields[5].trim(),
+                                    fields[6].trim()
+                            );
+                            break;
+
+                        default:
+                            throw new IllegalArgumentException();
+                    }
 
                     tickets.add(ticket);
 
                 } catch (Exception e) {
                     throw new InvalidTicketDataException(
                             lineNumber,
-                            "Invalid ticket data"
+                            "Invalid ticket data or incorrect fields for type: "
+                                    + type
                     );
                 }
             }

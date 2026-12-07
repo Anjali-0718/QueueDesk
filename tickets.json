@@ -1,0 +1,40 @@
+[ {
+  "id" : 1,
+  "title" : "Laptop not working",
+  "description" : "Laptop does not start",
+  "requester" : "Employee1",
+  "priority" : "HIGH",
+  "status" : "OPEN",
+  "createdAt" : "2026-12-08T00:05:24.2790738",
+  "assignee" : null,
+  "tags" : [ ],
+  "severity" : "HIGH",
+  "stepsToReproduce" : "Check power supply",
+  "escalated" : false
+}, {
+  "id" : 2,
+  "title" : "VPN access",
+  "description" : "Need VPN access",
+  "requester" : "Employee2",
+  "priority" : "MEDIUM",
+  "status" : "OPEN",
+  "createdAt" : "2026-12-08T00:05:24.2817203",
+  "assignee" : null,
+  "tags" : [ ],
+  "systemName" : "VPN",
+  "accessLevel" : "Remote access",
+  "escalated" : false
+}, {
+  "id" : 3,
+  "title" : "Application crash",
+  "description" : "Application crashes on startup",
+  "requester" : "Employee3",
+  "priority" : "CRITICAL",
+  "status" : "OPEN",
+  "createdAt" : "2026-12-08T00:05:24.2817203",
+  "assignee" : null,
+  "tags" : [ ],
+  "severity" : "HIGH",
+  "stepsToReproduce" : "Check application logs",
+  "escalated" : false
+} ]

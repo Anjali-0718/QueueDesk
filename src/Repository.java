@@ -1,5 +1,6 @@
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.Optional;
 
 public class Repository<T extends Ticket> {
 
@@ -20,6 +21,14 @@ public class Repository<T extends Ticket> {
             }
         }
         throw new TicketNotFoundException(id);
+    }
+    public Optional<T> findByIdSafe(int id){
+        for(T ticket:tickets){
+            if(ticket.getId()==id){
+                return Optional.of(ticket);
+            }
+        }
+        return Optional.empty();
     }
     public Map<String, List<T>> groupByAssignee() {
         return tickets.stream()

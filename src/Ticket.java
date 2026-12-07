@@ -1,10 +1,21 @@
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
 
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "type"
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = BugTicket.class, name = "bug"),
+        @JsonSubTypes.Type(value = FeatureRequestTicket.class, name = "feature"),
+        @JsonSubTypes.Type(value = AccessRequestTicket.class, name = "access")
+})
 public abstract class Ticket implements Comparable<Ticket> {
     private static int nextId = 0;
-
     private int id;
     private String title;
     private String description;
@@ -12,15 +23,9 @@ public abstract class Ticket implements Comparable<Ticket> {
     private Priority priority;
     private Status status;
     private LocalDateTime createdAt;
-
     private String assignee;
     private Set<String> tags;
-
-    public Ticket(String title,
-                  String description,
-                  String requester,
-                  Priority priority) {
-
+    public Ticket(String title, String description, String requester, Priority priority) {
         this.id = ++nextId;
         this.title = title;
         this.description = description;
@@ -28,18 +33,12 @@ public abstract class Ticket implements Comparable<Ticket> {
         this.priority = priority;
         this.status = Status.OPEN;
         this.createdAt = LocalDateTime.now();
-
         this.assignee = null;
         this.tags = new HashSet<>();
     }
 
     public Ticket(String title, String requester) {
-        this(
-                title,
-                "No description provided",
-                requester,
-                Priority.MEDIUM
-        );
+        this(title, "No description provided", requester, Priority.MEDIUM);
     }
 
     public int getId() {
@@ -82,7 +81,6 @@ public abstract class Ticket implements Comparable<Ticket> {
         if (description == null || description.trim().isEmpty()) {
             return;
         }
-
         this.description = description.trim();
     }
 
@@ -90,7 +88,6 @@ public abstract class Ticket implements Comparable<Ticket> {
         if (priority == null) {
             return;
         }
-
         this.priority = priority;
     }
 
