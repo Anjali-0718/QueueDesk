@@ -4,8 +4,8 @@ import java.util.Map;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class TicketAnalyticsTest {
-    private BugTicket createBugTicket() {
+public class TicketAnalyticsTest{
+    private BugTicket createBugTicket(){
         return new BugTicket(
                 "Login issue",
                 "Cannot login",
@@ -16,7 +16,7 @@ public class TicketAnalyticsTest {
         );
     }
 
-    private FeatureRequestTicket createFeatureTicket() {
+    private FeatureRequestTicket createFeatureTicket(){
         return new FeatureRequestTicket(
                 "Dark mode",
                 "Add dark mode",
@@ -38,7 +38,7 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void groupByAssignee_groupsTicketsCorrectly() {
+    void groupByAssignee_groupsTicketsCorrectly(){
         BugTicket bug = createBugTicket();
         FeatureRequestTicket feature = createFeatureTicket();
         bug.setAssignee("Anjali");
@@ -52,7 +52,7 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void groupByAssignee_ignoresUnassignedTickets() {
+    void groupByAssignee_ignoresUnassignedTickets(){
         BugTicket bug = createBugTicket();
         FeatureRequestTicket feature = createFeatureTicket();
         bug.setAssignee("Anjali");
@@ -65,7 +65,7 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void averageEffortHours_returnsCorrectAverage() {
+    void averageEffortHours_returnsCorrectAverage(){
         BugTicket bug = createBugTicket();
         FeatureRequestTicket feature = createFeatureTicket();
         List<Ticket> tickets = List.of(bug, feature);
@@ -97,7 +97,7 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void totalEffortHours_returnsZeroForEmptyList() {
+    void totalEffortHours_returnsZeroForEmptyList(){
         List<Ticket> tickets = List.of();
 
         double result = TicketAnalytics.totalEffortHours(tickets);
@@ -106,7 +106,7 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void oldestOpenTicket_returnsOldestOpenTicket() {
+    void oldestOpenTicket_returnsOldestOpenTicket(){
         BugTicket oldest = createBugTicket();
         BugTicket newer = createBugTicket();
         BugTicket closed = createBugTicket();
@@ -124,10 +124,9 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void oldestOpenTicket_returnsEmptyWhenNoOpenTickets() {
+    void oldestOpenTicket_returnsEmptyWhenNoOpenTickets(){
         BugTicket bug = createBugTicket();
         bug.setStatus(Status.CLOSED);
-
         List<Ticket> tickets = List.of(bug);
 
         Optional<Ticket> result = TicketAnalytics.oldestOpenTicket(tickets);
@@ -136,13 +135,11 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void tagLine_returnsUniqueSortedTags() {
+    void tagLine_returnsUniqueSortedTags(){
         BugTicket bug = createBugTicket();
         FeatureRequestTicket feature = createFeatureTicket();
-
         bug.addTag("backend");
         bug.addTag("urgent");
-
         feature.addTag("frontend");
         feature.addTag("backend");
         List<Ticket> tickets = List.of(bug, feature);
@@ -153,9 +150,8 @@ public class TicketAnalyticsTest {
     }
 
     @Test
-    void tagLine_returnsEmptyStringForEmptyList() {
+    void tagLine_returnsEmptyStringForEmptyList(){
         List<Ticket> tickets = List.of();
-
         String result = TicketAnalytics.tagLine(tickets);
 
         assertEquals("", result);
